@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:title" content="Latihan SAS Bahasa Inggris Kelas 3 SD">
+<meta property="og:description" content="Quiz interaktif Bahasa Inggris Kelas 3 SD">
+<meta property="og:image" content="https://cdn-icons-png.flaticon.com/512/10155/10155988.png">
+<title>Latihan SAS Bahasa Inggris Kelas 3 SD</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+body{background:linear-gradient(135deg,#74ebd5,#ACB6E5);min-height:100vh}
+.glass{background:rgba(255,255,255,.2);backdrop-filter:blur(10px);border-radius:20px}
+.page{display:none;animation:fade .5s}.active{display:block}
+.option-card{cursor:pointer}.selected{border:3px solid #198754;background:#d1e7dd}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+img.qimg{max-width:100%;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="container py-4">
+<div id="page1" class="page active">
+<div class="glass p-4 text-center">
+<i class="fas fa-graduation-cap fa-4x mb-3"></i>
+<h2>Latihan SAS Bahasa Inggris Kelas 3 SD</h2>
+<ul class="text-start">
+<li>School Environments</li><li>Prepositions of Place</li>
+<li>Food and Drinks</li><li>Daily Activities</li>
+</ul>
+<input id="studentName" class="form-control" placeholder="Nama Siswa">
+<button class="btn btn-primary mt-3" onclick="startQuiz()">Mulai</button>
+</div></div>
+
+<div id="page2" class="page">
+<div class="glass p-4">
+<h5 id="qnum"></h5>
+<div id="qcontent"></div>
+<div class="mt-3">
+<button class="btn btn-secondary" onclick="prevQ()">Sebelumnya</button>
+<button class="btn btn-primary" onclick="nextQ()">Selanjutnya</button>
+</div>
+</div></div>
+
+<div id="page3" class="page">
+<div class="glass p-4">
+<h2>Hasil Quiz</h2>
+<p id="result"></p>
+<div id="summary"></div>
+<button class="btn btn-success mt-2" data-bs-toggle="modal" data-bs-target="#explainModal">Pembahasan</button>
+<button class="btn btn-warning mt-2" onclick="location.reload()">Ulangi Quiz</button>
+</div></div>
+</div>
+
+<div class="modal fade" id="explainModal"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5>Pembahasan</h5></div><div class="modal-body" id="explanations"></div></div></div></div>
+
+<script>
+const questions=[
+{q:"Look at the picture. What room is it?",img:"https://i.ibb.co.com/7xNqNBx8/A1.jpg",o:["Library","Classroom","School Clinic","Canteen"],a:2,e:"Ruangan UKS disebut School Clinic."},
+{q:"Where is the bag? The bag is ______ the table.",img:"https://i.ibb.co.com/60WdSncT/A2.jpg",o:["on","under","in","behind"],a:1,e:"Tas berada di bawah meja = under."},
+{q:"What food is it? It is ______ .",img:"https://i.ibb.co.com/CZwjf8j/A3.jpg",o:["soup","bread","rice","salad"],a:0,e:"Gambar menunjukkan soup."},
+{q:"Every morning, Sinta ______ her teeth before going to school.",o:["brushes","reads","drinks","plays"],a:0,e:"Brushes her teeth."},
+{q:"Dodi likes fruit very much. His favorite fruit is ______ .",o:["banana","chicken","bread","milk"],a:0,e:"Banana adalah buah."},
+{q:"Students buy snacks and drinks in the ______ .",o:["library","office","canteen","classroom"],a:2,e:"Kantin = canteen."},
+{q:"Every night, my sister ______ at 9 o'clock.",o:["studies","sleeps","eats","plays"],a:1,e:"Jam 9 malam biasanya tidur."},
+{q:"Where is the Teachers' Room?",img:"https://i.ibb.co.com/Q7F8FWpy/A8.jpg",o:["It is behind the library.","It is beside the canteen.","It is between the library and the canteen.","It is in front of the classroom."],a:2,e:"Ruang Guru berada di antara perpustakaan dan kantin."},
+{q:"Based on the table, which sentence is correct?<br><table class='table'><tr><th>Name</th><th>Pizza</th><th>Apple</th></tr><tr><td>Rina</td><td>✓</td><td>✗</td></tr><tr><td>Budi</td><td>✓</td><td>✓</td></tr></table>",o:["Rina likes apples.","Budi dislikes pizza.","Rina and Budi like pizza.","Budi does not like apples."],a:2,e:"Keduanya menyukai pizza."},
+{q:"Arrange these jumbled words into a good sentence!<br>school - goes - Ani - to - every - day",o:["Ani goes to school every day.","Goes Ani to school every day.","Every day school Ani goes to.","School every day Ani goes to."],a:0,e:"Susunan kalimat yang benar adalah Ani goes to school every day."}
+];
+let current=0,answers=[];
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function startQuiz(){showPage('page2');renderQ();}
+function renderQ(){
+let q=questions[current];
+let h=`${q.img?`<img class='qimg mb-3' src='${q.img}'>`:''}<p>${q.q}</p>`;
+q.o.forEach((op,i)=>{h+=`<div class='card option-card mb-2 ${(answers[current]==i?'selected':'')}' onclick='pick(${i})'><div class='card-body'>${String.fromCharCode(65+i)}. ${op}</div></div>`});
+document.getElementById('qnum').innerText=`Soal ${current+1} dari ${questions.length}`;
+document.getElementById('qcontent').innerHTML=h;
+}
+function pick(i){answers[current]=i;renderQ();}
+function prevQ(){if(current>0){current--;renderQ();}}
+function nextQ(){if(current<questions.length-1){current++;renderQ();}else finish();}
+function finish(){
+let score=0,sum='',exp='';
+questions.forEach((q,i)=>{
+let ok=answers[i]===q.a;if(ok)score+=10;
+sum+=`<div>Soal ${i+1}: ${ok?'Benar':'Salah'}</div>`;
+exp+=`<p><b>Soal ${i+1}</b><br>${q.e}</p>`;
+});
+document.getElementById('result').innerHTML=`Nama: ${document.getElementById('studentName').value}<br>Skor: ${score}`;
+document.getElementById('summary').innerHTML=sum;
+document.getElementById('explanations').innerHTML=exp;
+showPage('page3');
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>
